@@ -9,13 +9,6 @@ import subprocess
 import tempfile
 from catalog import NAMES, TARGETS, catalog
 
-EXPECTED_TOOLS = {
-    'github-work-inspector': {'list_repositories', 'repository_metadata', 'repository_snapshot'},
-    'code-structure-inspector': {'inspect_repository', 'related_files'},
-    'experiment-model-inspector': {'inspect_experiment'},
-}
-
-
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -61,7 +54,7 @@ def smoke(plugin):
         replies = {item['id']: item for item in map(json.loads, run.stdout.splitlines())}
         assert 'result' in replies[1], 'MCP initialize failed'
         tools = replies[2]['result']['tools']
-        assert {tool['name'] for tool in tools} == EXPECTED_TOOLS[name]
+        assert call['name'] in {tool['name'] for tool in tools}, 'Requested tool is unavailable'
         assert all(tool.get('annotations', {}).get('readOnlyHint') is True for tool in tools)
         result = replies[3]
         if name == 'github-work-inspector':

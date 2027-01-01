@@ -9,7 +9,7 @@ import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from assemble import safe_name, unpack
-from catalog import catalog
+from catalog import NAMES, catalog
 
 
 class DistributionSafety(unittest.TestCase):
@@ -31,7 +31,7 @@ class DistributionSafety(unittest.TestCase):
             self.assertEqual((root / 'clone/LICENSE').read_bytes(), data)
 
     def test_catalog_never_installs_by_default(self):
-        self.assertEqual(len(catalog()['plugins']), 3)
+        self.assertEqual({entry['name'] for entry in catalog()['plugins']}, set(NAMES))
         for entry in catalog()['plugins']:
             self.assertEqual(entry['policy']['installation'], 'AVAILABLE')
 
